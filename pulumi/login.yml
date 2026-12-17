@@ -7,5 +7,48 @@ steps:
 - task: AzureCLI@2
   displayName: 'Azure DevOps OIDC to Pulumi Cloud'
   inputs:
-    ${{ if ne(parameters.azureSubscription, '') }}:
-      azureSubscription: ${{ parameters.azureSubscription }}
+    azureSubscription: ${{ parameters.azureSubscription }}
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -euo pipefail
+
+      OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
+
+      RESP=$(curl -sS -X POST \
+        -H "Authorization: Bearer $(System.AccessToken)" \
+        -H "Content-Type: application/json" \
+        -H "Content-Length: 0" \
+        "$OIDC_REQUEST_URL")
+      
+      PULUMI_OIDC_TOKEN=$(echo "$RESP" | jq -r '.oidcToken // empty')
+      if [ -z "$PULUMI_OIDC_TOKEN" ]; then
+        echo "Failed to obtain Pulumi OIDC token"
+        echo "$RESP"
+        exit 1
+      fi
+
+      EXCHANGE=$(curl -sS \
+        -H "Accept: application/vnd.pulumi+8" \
+        -H "Content-Type: application/json" \
+        --request POST \
+        --data "{
+          \"audience\":\"urn:pulumi:org:$(PULUMI_ORG)\",
+          \"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",
+          \"subject_token_type\":\"urn:ietf:params:oauth:token-type:id_token\",
+          \"requested_token_type\":\"urn:pulumi:token-type:access_token:organization\",
+          \"expiration\":3600,
+          \"scope\":\"admin\",
+          \"subject_token\":\"$PULUMI_OIDC_TOKEN\"
+      }" \
+      https://api.pulumi.com/api/oauth/token)
+      
+      PULUMI_ACCESS_TOKEN=$(echo "$EXCHANGE" | jq -r '.access_token // empty')
+      if [ -z "$PULUMI_ACCESS_TOKEN" ]; then
+        echo "Pulumi token exchange failed"
+        echo "$EXCHANGE"
+        exit 1
+      fi
+
+      echo "##vso[task.setvariable variable=PULUMI_ACCESS_TOKEN;issecret=true]$PULUMI_ACCESS_TOKEN"
+      echo "##vso[task.setvariable variable=PULUMI_SERVICE_ACCESS_TOKEN;issecret=true]$PULUMI_ACCESS_TOKEN"
