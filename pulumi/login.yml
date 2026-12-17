@@ -13,24 +13,27 @@ steps:
     inlineScript: |
       set -euo pipefail
 
-      OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
+      OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1-preview.1"
 
       RESP=$(curl -sS -X POST \
         -H "Authorization: Bearer $(System.AccessToken)" \
         -H "Content-Type: application/json" \
         -H "Content-Length: 0" \
+        -w "%{OIDC_RESPONSE_CODE}"
         "$OIDC_REQUEST_URL")
       
       PULUMI_OIDC_TOKEN=$(echo "$RESP" | jq -r '.oidcToken // empty')
       if [ -z "$PULUMI_OIDC_TOKEN" ]; then
         echo "Failed to obtain Pulumi OIDC token"
         echo "$RESP"
+        echo "$OIDC_RESPONSE_CODE"
         exit 1
       fi
 
       EXCHANGE=$(curl -sS \
         -H "Accept: application/vnd.pulumi+8" \
         -H "Content-Type: application/json" \
+        -w "%{XCHANGE_RESPONSE_CODE}"
         --request POST \
         --data "{
           \"audience\":\"urn:pulumi:org:$(PULUMI_ORG)\",
@@ -47,6 +50,7 @@ steps:
       if [ -z "$PULUMI_ACCESS_TOKEN" ]; then
         echo "Pulumi token exchange failed"
         echo "$EXCHANGE"
+        echo "$XCHANGE_RESPONSE_CODE"
         exit 1
       fi
 
