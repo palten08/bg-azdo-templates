@@ -1,0 +1,11 @@
+parameters:
+- name: azureSubscription
+  type: string
+  default: ''
+
+steps:
+- task: AzureCLI@2
+  displayName: 'Azure DevOps OIDC to Pulumi Cloud'
+  inputs:
+    ${{ if ne(parameters.azureSubscription, '') }}:
+      azureSubscription: ${{ parameters.azureSubscription }}
