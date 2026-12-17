@@ -37,6 +37,8 @@ steps:
         exit 1
       fi
 
+      jq -R 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - length % 4) % 4)) | @base64d | fromjson | {iss, aud, sub}' <<< "$PULUMI_OIDC_TOKEN"
+
       REQUEST_BODY=$(jq -n \
         --arg aud "urn:pulumi:org:${PULUMI_ORG}" \
         --arg token "$PULUMI_OIDC_TOKEN" \
