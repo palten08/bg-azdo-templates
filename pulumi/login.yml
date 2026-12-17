@@ -16,6 +16,8 @@ steps:
     inlineScript: |
       set -euo pipefail
 
+      echo "audience: urn:pulumi:org:${PULUMI_ORG}"
+
       OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
       # If your Pulumi OIDC policy matches the service connection, add:
       # OIDC_REQUEST_URL+="&serviceConnectionId=<service-connection-guid>"
