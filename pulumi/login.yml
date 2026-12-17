@@ -6,6 +6,9 @@ parameters:
 steps:
 - task: AzureCLI@2
   displayName: 'Azure DevOps OIDC to Pulumi Cloud'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+    PULUMI_ORG: $(PULUMI_ORG)
   inputs:
     azureSubscription: ${{ parameters.azureSubscription }}
     scriptType: bash
@@ -13,46 +16,55 @@ steps:
     inlineScript: |
       set -euo pipefail
 
-      OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1-preview.1"
+      OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
+      # If your Pulumi OIDC policy matches the service connection, add:
+      # OIDC_REQUEST_URL+="&serviceConnectionId=<service-connection-guid>"
 
       RESP=$(curl -sS -X POST \
-        -H "Authorization: Bearer $(System.AccessToken)" \
+        -H "Authorization: Bearer ${SYSTEM_ACCESSTOKEN}" \
         -H "Content-Type: application/json" \
         -H "Content-Length: 0" \
-        -w "%{OIDC_RESPONSE_CODE}"
+        -w '\n%{http_code}' \
         "$OIDC_REQUEST_URL")
-      
-      PULUMI_OIDC_TOKEN=$(echo "$RESP" | jq -r '.oidcToken // empty')
-      if [ -z "$PULUMI_OIDC_TOKEN" ]; then
-        echo "Failed to obtain Pulumi OIDC token"
-        echo "$RESP"
-        echo "$OIDC_RESPONSE_CODE"
+
+      OIDC_RESPONSE_CODE=$(tail -n1 <<< "$RESP")
+      OIDC_BODY=$(sed '$d' <<< "$RESP")
+
+      PULUMI_OIDC_TOKEN=$(jq -r '.oidcToken // empty' <<< "$OIDC_BODY" 2>/dev/null || true)
+      if [ "$OIDC_RESPONSE_CODE" != "200" ] || [ -z "$PULUMI_OIDC_TOKEN" ]; then
+        echo "Failed to obtain Azure DevOps OIDC token (HTTP $OIDC_RESPONSE_CODE)"
+        echo "$OIDC_BODY"
         exit 1
       fi
 
-      EXCHANGE=$(curl -sS \
+      REQUEST_BODY=$(jq -n \
+        --arg aud "urn:pulumi:org:${PULUMI_ORG}" \
+        --arg token "$PULUMI_OIDC_TOKEN" \
+        '{
+          audience: $aud,
+          grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+          subject_token_type: "urn:ietf:params:oauth:token-type:id_token",
+          requested_token_type: "urn:pulumi:token-type:access_token:organization",
+          expiration: 3600,
+          scope: "admin",
+          subject_token: $token
+        }')
+
+      EXCHANGE=$(curl -sS -X POST \
         -H "Accept: application/vnd.pulumi+8" \
         -H "Content-Type: application/json" \
-        -w "%{XCHANGE_RESPONSE_CODE}"
-        --request POST \
-        --data "{
-          \"audience\":\"urn:pulumi:org:$(PULUMI_ORG)\",
-          \"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",
-          \"subject_token_type\":\"urn:ietf:params:oauth:token-type:id_token\",
-          \"requested_token_type\":\"urn:pulumi:token-type:access_token:organization\",
-          \"expiration\":3600,
-          \"scope\":\"admin\",
-          \"subject_token\":\"$PULUMI_OIDC_TOKEN\"
-      }" \
-      https://api.pulumi.com/api/oauth/token)
-      
-      PULUMI_ACCESS_TOKEN=$(echo "$EXCHANGE" | jq -r '.access_token // empty')
-      if [ -z "$PULUMI_ACCESS_TOKEN" ]; then
-        echo "Pulumi token exchange failed"
-        echo "$EXCHANGE"
-        echo "$XCHANGE_RESPONSE_CODE"
+        -w '\n%{http_code}' \
+        --data "$REQUEST_BODY" \
+        https://api.pulumi.com/api/oauth/token)
+
+      EXCHANGE_RESPONSE_CODE=$(tail -n1 <<< "$EXCHANGE")
+      EXCHANGE_BODY=$(sed '$d' <<< "$EXCHANGE")
+
+      PULUMI_ACCESS_TOKEN=$(jq -r '.access_token // empty' <<< "$EXCHANGE_BODY" 2>/dev/null || true)
+      if [ "$EXCHANGE_RESPONSE_CODE" != "200" ] || [ -z "$PULUMI_ACCESS_TOKEN" ]; then
+        echo "Pulumi token exchange failed (HTTP $EXCHANGE_RESPONSE_CODE)"
+        echo "$EXCHANGE_BODY"
         exit 1
       fi
 
       echo "##vso[task.setvariable variable=PULUMI_ACCESS_TOKEN;issecret=true]$PULUMI_ACCESS_TOKEN"
-      echo "##vso[task.setvariable variable=PULUMI_SERVICE_ACCESS_TOKEN;issecret=true]$PULUMI_ACCESS_TOKEN"
