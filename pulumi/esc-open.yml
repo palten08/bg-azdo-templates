@@ -61,5 +61,21 @@ steps:
           exit 1
         fi
       done
+
+      cat <<BANNER
+
+      ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Setting Environment Variables${RS}                   ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━${RS}                   ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ source ${ENV_FILE}${RS}          ${GY}│${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+
+      BANNER
+
+      set -a
+      source "$ENV_FILE"
+      set +a
   env:
     PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
