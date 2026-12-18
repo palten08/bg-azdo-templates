@@ -46,6 +46,8 @@ steps:
 
       BANNER
 
+      ESC_ENVIRONMENTS='${{ convertToJson(parameters.escEnvironments) }}'
+
       echo "$ESC_ENVIRONMENTS" | jq -r '.[]' | while read -r env_name; do
         if [[ -z "$env_name" ]]; then
           continue
