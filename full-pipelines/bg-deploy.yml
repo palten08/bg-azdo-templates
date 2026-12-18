@@ -1,0 +1,3 @@
+steps:
+- template: ../pulumi/login.yml
+- template: ../pulumi/esc-open.yml
