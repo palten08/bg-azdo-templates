@@ -11,6 +11,11 @@ parameters:
     type: object
     displayName: 'The names of the Pulumi ESC environments that should be opened and loaded'
     default: []
+  - name: iacFolder
+    type: string
+    displayName: 'Path to the directory containing IAC code in the project'
+    default: '$(Build.SourcesDirectory)/infra'
+
 
 steps:
 - ${{ if eq(parameters.performPulumiLogin, true) }}:
@@ -19,3 +24,22 @@ steps:
   - template: ../pulumi/esc-open.yml
     parameters:
       escEnvironments: ${{ parameters.escEnvironments }}
+- bash: |
+    set -euo pipefail
+
+    GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;43m'; RS=$'\e[0m'
+    C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
+    cat <<BANNER
+
+    ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+    ${GY}│${RS}                                                            ${GY}│${RS}
+    ${GY}│${RS}  ${BADGE} PYTHON ${RS}  ${TI}Installing Pulumi Dependencies${RS}                  ${GY}│${RS}
+    ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━━${RS}                  ${GY}│${RS}
+    ${GY}│${RS}                                                            ${GY}│${RS}
+    ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+
+    BANNER
+
+    uv add -r .\requirements.txt
+  displayName: 'Install Dependencies'
+  workingDirectory: '${{ parameters.iacFolder }}'
