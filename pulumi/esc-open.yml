@@ -12,7 +12,7 @@ steps:
     script: |
       set -euo pipefail
 
-      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;45m'; RS=$'\e[0m'
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;40m'; RS=$'\e[0m'
       C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
  
@@ -77,5 +77,34 @@ steps:
       set -a
       source "$ENV_FILE"
       set +a
+
+      cat <<BANNER
+
+      ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Exporting Environment Variables To Pipeline Context${RS}                   ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━${RS}                   ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ source ${ENV_FILE}${RS}          ${GY}│${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+
+      BANNER
+
+      while IFS= read -r line; do
+        if [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]]; then
+          continue
+        fi
+
+        if [[ "$line" =~ ^([^=]+)= ]]; then
+          var_name="${BASH_REMATCH[1]}"
+          var_value="${!var_name}"
+
+          if [[ "$var_name" =~ (TOKEN|SECRET|PASSWORD|PAT|KEY|CREDENTIAL) ]]; then
+            echo "##vso[task.setvariable variable=$var_name;issecret=true]$var_value"
+          else
+            echo "##vso[task.setvariable variable=$var_name]$var_value"
+          fi
+        fi
+      done < "$ENV_FILE"
   env:
     PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
