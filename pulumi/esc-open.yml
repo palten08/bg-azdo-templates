@@ -16,5 +16,6 @@ steps:
         pulumi whoami
       else
         echo "Not authenticated to Pulumi Cloud"
+      fi
   env:
     PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
