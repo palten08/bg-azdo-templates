@@ -40,6 +40,6 @@ steps:
 
     BANNER
 
-    uv add -r .\requirements.txt
+    python3 -m pip install -r requirements.txt
   displayName: 'Install Dependencies'
   workingDirectory: '${{ parameters.iacFolder }}'
