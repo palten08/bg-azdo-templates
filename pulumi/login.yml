@@ -1,19 +1,12 @@
-parameters:
-- name: azureSubscription
-  type: string
-  default: ''
-
 steps:
-- task: AzureCLI@2
+- task: Bash@3
   displayName: 'Azure DevOps OIDC to Pulumi Cloud'
   env:
     SYSTEM_ACCESSTOKEN: $(System.AccessToken)
     PULUMI_ORG: $(PULUMI_ORG)
   inputs:
-    azureSubscription: ${{ parameters.azureSubscription }}
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
+    targetType: 'inline'
+    script: |
       set -euo pipefail
 
       OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
