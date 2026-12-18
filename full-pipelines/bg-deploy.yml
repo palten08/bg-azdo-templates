@@ -1,3 +1,21 @@
+parameters:
+  - name: performPulumiLogin
+    type: boolean
+    displayName: 'Controls whether or not the pipeline will perform Pulumi Cloud authentication'
+    default: true
+  - name: performEscOpen
+    type: boolean
+    displayName: 'Controls whether or not the pipeline will open supplied ESC environments'
+    default: true
+  - name: escEnvironments
+    type: object
+    displayName: 'The names of the Pulumi ESC environments that should be opened and loaded'
+    default: []
+
 steps:
-- template: ../pulumi/login.yml
-- template: ../pulumi/esc-open.yml
+- ${{ if eq(parameters.performPulumiLogin, true) }}:
+  - template: ../pulumi/login.yml
+- ${{ if eq(parameters.performEscOpen, true) }}:
+  - template: ../pulumi/esc-open.yml
+    parameters:
+      escEnvironments: ${{ parameters.escEnvironments }}
