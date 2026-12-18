@@ -33,6 +33,29 @@ steps:
         echo "Not authenticated to Pulumi Cloud"
       fi
 
+      cat <<BANNER
 
+      ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Opening ESC Environments${RS}                        ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━━━${C2}━━━━${C3}━━━━${C4}━━━━${C5}━━━━${C6}━━━━${RS}                        ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ pulumi env open${RS}                               ${GY}│${RS}
+      ${GY}│${RS}                                                            ${GY}│${RS}
+      ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+      ${GY}  agent ${RS}${AGENT_NAME:-local}${GY}  ·  build ${RS}${BUILD_BUILDNUMBER:-dev}
+
+      BANNER
+
+      echo "$ESC_ENVIRONMENTS" | jq -r '.[]' | while read -r env_name; do
+        if [[ -z "$env_name" ]]; then
+          continue
+        fi
+        if pulumi env open "$env_name" --format dotenv >> "$ENV_FILE" 2>&1; then
+          echo "Successfully opened ESC environment: $env_name"
+        else
+          echo "Failed to open ESC environment: $env_name"
+          exit 1
+        fi
+      done
   env:
     PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
