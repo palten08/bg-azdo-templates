@@ -9,20 +9,17 @@ steps:
     script: |
       set -euo pipefail
 
-      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;40m'; RS=$'\e[0m'; AZDOBADGE=$'\e[1;97;44m'
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;44m'; RS=$'\e[0m'
       C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
-      
       cat <<BANNER
- 
+
       ${GY}╭────────────────────────────────────────────────────────────╮${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}│${RS}  ${AZDOBADGE} AZDO ${RS}  ${TI}Retrieving OIDC Token${RS}            ${GY}│${RS}
-      ${GY}│${RS}            ${C1}━━━━━━${C2}━━━━━━${C3}━━━━━━${C4}━━━━━━${C5}━━━━━━${C6}━━━━━━${RS}            ${GY}│${RS}
-      ${GY}│${RS}            ${GY}↳ curl${RS}                                 ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} AZDO ${RS}  ${TI}Retrieving OIDC Token${RS}                             ${GY}│${RS}
+      ${GY}│${RS}          ${C1}━━━━${C2}━━━${C3}━━━━${C4}━━━${C5}━━━━${C6}━━━${RS}                             ${GY}│${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
       ${GY}╰────────────────────────────────────────────────────────────╯${RS}
-      ${GY}  agent ${RS}${AGENT_NAME:-local}${GY}  ·  build ${RS}${BUILD_BUILDNUMBER:-dev}
- 
+
       BANNER
 
       OIDC_REQUEST_URL="${SYSTEM_OIDCREQUESTURI}?api-version=7.1"
@@ -46,17 +43,18 @@ steps:
         exit 1
       fi
 
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;45m'; RS=$'\e[0m'
+      C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
- 
+
       ${GY}╭────────────────────────────────────────────────────────────╮${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Authenticating To Pulumi Cloud${RS}            ${GY}│${RS}
-      ${GY}│${RS}            ${C1}━━━━━━${C2}━━━━━━${C3}━━━━━━${C4}━━━━━━${C5}━━━━━━${C6}━━━━━━${RS}            ${GY}│${RS}
-      ${GY}│${RS}            ${GY}↳ pulumi login${RS}                                 ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Authenticating To Pulumi Cloud${RS}                  ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━━${RS}                  ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ pulumi login${RS}                                  ${GY}│${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
       ${GY}╰────────────────────────────────────────────────────────────╯${RS}
-      ${GY}  agent ${RS}${AGENT_NAME:-local}${GY}  ·  build ${RS}${BUILD_BUILDNUMBER:-dev}
- 
+
       BANNER
 
       pulumi login --oidc-token "$PULUMI_OIDC_TOKEN" --oidc-org "$PULUMI_ORG"

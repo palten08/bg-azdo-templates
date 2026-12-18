@@ -12,20 +12,18 @@ steps:
     script: |
       set -euo pipefail
 
-      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;40m'; RS=$'\e[0m'
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;45m'; RS=$'\e[0m'
       C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
-
       cat <<BANNER
- 
+
       ${GY}╭────────────────────────────────────────────────────────────╮${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Checking Pulumi Cloud authentication${RS}            ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Checking Pulumi Cloud Authentication${RS}            ${GY}│${RS}
       ${GY}│${RS}            ${C1}━━━━━━${C2}━━━━━━${C3}━━━━━━${C4}━━━━━━${C5}━━━━━━${C6}━━━━━━${RS}            ${GY}│${RS}
       ${GY}│${RS}            ${GY}↳ pulumi whoami${RS}                                 ${GY}│${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
       ${GY}╰────────────────────────────────────────────────────────────╯${RS}
-      ${GY}  agent ${RS}${AGENT_NAME:-local}${GY}  ·  build ${RS}${BUILD_BUILDNUMBER:-dev}
- 
+
       BANNER
 
       if pulumi whoami >/dev/null 2>&1; then
@@ -34,6 +32,8 @@ steps:
         echo "Not authenticated to Pulumi Cloud"
       fi
 
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;45m'; RS=$'\e[0m'
+      C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
 
       ${GY}╭────────────────────────────────────────────────────────────╮${RS}
@@ -43,7 +43,6 @@ steps:
       ${GY}│${RS}            ${GY}↳ pulumi env open${RS}                               ${GY}│${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
       ${GY}╰────────────────────────────────────────────────────────────╯${RS}
-      ${GY}  agent ${RS}${AGENT_NAME:-local}${GY}  ·  build ${RS}${BUILD_BUILDNUMBER:-dev}
 
       BANNER
 
@@ -63,13 +62,15 @@ steps:
         fi
       done
 
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;107m'; RS=$'\e[0m'
+      C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
 
       ${GY}╭────────────────────────────────────────────────────────────╮${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Setting Environment Variables${RS}                   ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} RUNNER ${RS}  ${TI}Setting Environment Variables${RS}                   ${GY}│${RS}
       ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━${RS}                   ${GY}│${RS}
-      ${GY}│${RS}            ${GY}↳ source ${ENV_FILE}${RS}          ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ source ${ENV_FILE}${RS}                            ${GY}│${RS}
       ${GY}│${RS}                                                            ${GY}│${RS}
       ${GY}╰────────────────────────────────────────────────────────────╯${RS}
 
@@ -79,15 +80,16 @@ steps:
       source "$ENV_FILE"
       set +a
 
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;107m'; RS=$'\e[0m'
+      C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
 
-      ${GY}╭────────────────────────────────────────────────────────────╮${RS}
-      ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}│${RS}  ${BADGE} PULUMI ${RS}  ${TI}Exporting Environment Variables To Pipeline Context${RS}                   ${GY}│${RS}
-      ${GY}│${RS}            ${C1}━━━━━${C2}━━━━━${C3}━━━━━${C4}━━━━━${C5}━━━━━${C6}━━━━${RS}                   ${GY}│${RS}
-      ${GY}│${RS}            ${GY}↳ source ${ENV_FILE}${RS}          ${GY}│${RS}
-      ${GY}│${RS}                                                            ${GY}│${RS}
-      ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+      ${GY}╭─────────────────────────────────────────────────────────────────╮${RS}
+      ${GY}│${RS}                                                                 ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} RUNNER ${RS}  ${TI}Exporting Environment Variables To Pipeline Context${RS}  ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━━━━━━━━${C2}━━━━━━━━${C3}━━━━━━━━━${C4}━━━━━━━━${C5}━━━━━━━━━${C6}━━━━━━━━${RS}  ${GY}│${RS}
+      ${GY}│${RS}                                                                 ${GY}│${RS}
+      ${GY}╰─────────────────────────────────────────────────────────────────╯${RS}
 
       BANNER
 
@@ -107,6 +109,20 @@ steps:
           fi
         fi
       done < "$ENV_FILE"
+
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;107m'; RS=$'\e[0m'
+      C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
+      cat <<BANNER
+
+      ${GY}╭─────────────────────────────────────────────────────────────────────╮${RS}
+      ${GY}│${RS}                                                                     ${GY}│${RS}
+      ${GY}│${RS}  ${BADGE} RUNNER ${RS}  ${TI}Cleaning Up${RS}                                              ${GY}│${RS}
+      ${GY}│${RS}            ${C1}━━${C2}━━${C3}━━${C4}━━${C5}━━${C6}━${RS}                                              ${GY}│${RS}
+      ${GY}│${RS}            ${GY}↳ shred -u "$ENV_FILE" 2>/dev/null || rm -f "$ENV_FILE"${RS}  ${GY}│${RS}
+      ${GY}│${RS}                                                                     ${GY}│${RS}
+      ${GY}╰─────────────────────────────────────────────────────────────────────╯${RS}
+
+      BANNER
 
       shred -u "$ENV_FILE" 2>/dev/null || rm -f "$ENV_FILE"
   env:
