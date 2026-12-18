@@ -1,0 +1,20 @@
+parameters:
+- name: escEnvironments
+  type: object
+  displayName: 'Pulumi ESC environment names'
+  default: []
+
+steps:
+- task: Bash@3
+  displayName: 'Open Pulumi ESC Environments'
+  inputs:
+    targetType: 'inline'
+    script: |
+      set -euo pipefail
+
+      if pulumi whoami >/dev/null 2>&1; then
+        pulumi whoami
+      else
+        echo "Not authenticated to Pulumi Cloud"
+  env:
+    PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
