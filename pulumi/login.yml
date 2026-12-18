@@ -34,4 +34,4 @@ steps:
 
       PULUMI_ACCESS_TOKEN=$(jq -r '.accessTokens[.current]' "${PULUMI_HOME:-$HOME/.pulumi/}/credentials.json")
 
-      echo "##vso[task.setvariable variable=PULUMI_ACCESS_TOKEN;issecret=true]$PULUMI_ACCESS_TOKEN"
+      echo "##vso[task.setvariable variable=PULUMI_ACCESS_TOKEN;issecret=true;isoutput=true]$PULUMI_ACCESS_TOKEN"
