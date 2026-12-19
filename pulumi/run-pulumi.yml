@@ -18,8 +18,8 @@ parameters:
 steps:
 - task: Bash@3
   displayName: 'Run Pulumi ${{ parameters.command }}'
-  workingDirectory: '${{ parameters.iacFolder }}'
   inputs:
+    workingDirectory: '${{ parameters.iacFolder }}'
     targetType: 'inline'
     script: |
       set -euo pipefail
