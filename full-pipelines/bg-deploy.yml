@@ -40,7 +40,11 @@ steps:
 
     BANNER
 
-    python3 -m pip install -r requirements.txt
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+    echo "##vso[task.prependpath]$HOME/.local/bin"
+
+    pulumi install
   displayName: 'Install Dependencies'
   workingDirectory: '${{ parameters.iacFolder }}'
   env:
