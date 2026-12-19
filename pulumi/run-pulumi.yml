@@ -14,6 +14,10 @@ parameters:
   type: string
   displayName: 'Path to the directory containing IAC code in the project'
   default: '$(Build.SourcesDirectory)/infra'
+- name: refresh
+  type: boolean
+  displayName: 'Whether or not to refresh the stack before running Pulumi up'
+  default: true
 
 steps:
 - task: Bash@3
@@ -26,7 +30,7 @@ steps:
 
       export PATH="$HOME/.pulumi/bin:$PATH"
 
-      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;45m'; RS=$'\e[0m'
+      GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;45m'; RS=$'\e[0m'
       C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
       cat <<BANNER
 
@@ -40,3 +44,15 @@ steps:
       BANNER
 
       pulumi stack select '${{ parameters.stackName }}' -c
+
+      if [[ '${{ parameters.command }}' == 'up' ]]; then
+        if [[ '${{ parameters.refresh }}' == 'true' ]]; then
+          pulumi up --stack '${{ parameters.stackName }}' --refresh --skip-preview --yes
+        else
+          pulumi up --stack '${{ parameters.stackName }}' --skip-preview --yes
+        fi
+      else
+        pulumi preview --stack '${{ parameters.stackName }}'
+      fi
+  env:
+    PULUMI_ACCESS_TOKEN: $(PULUMI_ACCESS_TOKEN)
