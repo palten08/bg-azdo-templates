@@ -10,10 +10,15 @@ parameters:
   type: string
   displayName: 'The stack name to run Pulumi commands against'
   default: dev
+- name: iacFolder
+  type: string
+  displayName: 'Path to the directory containing IAC code in the project'
+  default: '$(Build.SourcesDirectory)/infra'
 
 steps:
 - task: Bash@3
   displayName: 'Run Pulumi ${{ parameters.command }}'
+  workingDirectory: '${{ parameters.iacFolder }}'
   inputs:
     targetType: 'inline'
     script: |
