@@ -1,0 +1,18 @@
+parameters:
+- name: command
+  type: string
+  description: 'The Pulumi command to run'
+  default: preview
+  values:
+    - preview
+    - up
+
+steps:
+- bash: |
+    echo "##vso[task.setvariable variable=capitalizedCommand]echo "${${{ parameters.command }}^}"
+- task: Bash@3
+  displayName: 'Run Pulumi ${{ capitalizedCommand }}'
+  inputs:
+    targetType: 'inline'
+    script: |
+      echo "Test"
