@@ -1,7 +1,7 @@
 parameters:
 - name: command
   type: string
-  description: 'The Pulumi command to run'
+  displayName: 'The Pulumi command to run'
   default: preview
   values:
     - preview
