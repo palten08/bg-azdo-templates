@@ -43,4 +43,15 @@ steps:
     python3 -m pip install -r requirements.txt
   displayName: 'Install Dependencies'
   workingDirectory: '${{ parameters.iacFolder }}'
+  env:
+    PIP_CACHE_DIR: '$(Pipeline.Workspace)/.pip'
+- task: Cache@2
+  displayName: 'Cache PIP Packages'
+  inputs:
+    key: 'pip | "$(Agent.OS)" | ${{ parameters.iacFolder }}/requirements.txt'
+    restoreKeys: |
+      pip | "$(Agent.OS)"
+    path: '$(Pipeline.Workspace)/.pip'
 - template: ../pulumi/run-pulumi.yml
+  parameters:
+    iacFolder: ${{ parameters.iacFolder }}
