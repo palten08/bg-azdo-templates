@@ -8,10 +8,8 @@ parameters:
     - up
 
 steps:
-- bash: |
-    echo "##vso[task.setvariable variable=capitalizedCommand]echo "${${{ parameters.command }}^}"
 - task: Bash@3
-  displayName: 'Run Pulumi ${{ capitalizedCommand }}'
+  displayName: 'Run Pulumi ${{ parameters.command }}'
   inputs:
     targetType: 'inline'
     script: |
