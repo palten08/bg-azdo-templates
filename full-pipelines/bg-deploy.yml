@@ -49,7 +49,11 @@ steps:
   workingDirectory: '${{ parameters.iacFolder }}'
   env:
     PIP_CACHE_DIR: '$(Pipeline.Workspace)/.pip'
+- ${{ if eq(variables['Build.Reason'], 'PullRequest') }}
 - template: ../pulumi/run-pulumi.yml
   parameters:
+    taskDisplayName: 'Run Pulumi Preview (Target Stack: dev)'
     azureSubscription: 'Pete Dev'
     iacFolder: ${{ parameters.iacFolder }}
+    stackName: 'dev'
+    command: 'preview'
