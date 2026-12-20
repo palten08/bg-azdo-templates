@@ -1,4 +1,7 @@
 parameters:
+- name: azureSubscription
+  type: string
+  displayName: 'The service connection to use for operations on Azure'
 - name: command
   type: string
   displayName: 'The Pulumi command to run'
@@ -20,12 +23,14 @@ parameters:
   default: true
 
 steps:
-- task: Bash@3
+- task: AzureCLI@2
   displayName: 'Run Pulumi ${{ parameters.command }}'
   inputs:
+    azureSubscription: '${{ parameters.azureSubscription }}'
     workingDirectory: '${{ parameters.iacFolder }}'
-    targetType: 'inline'
-    script: |
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
       set -euo pipefail
 
       export PATH="$HOME/.pulumi/bin:$PATH"

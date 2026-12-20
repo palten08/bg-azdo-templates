@@ -51,4 +51,5 @@ steps:
     PIP_CACHE_DIR: '$(Pipeline.Workspace)/.pip'
 - template: ../pulumi/run-pulumi.yml
   parameters:
+    azureSubscription: 'Pete Dev'
     iacFolder: ${{ parameters.iacFolder }}
