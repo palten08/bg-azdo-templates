@@ -57,7 +57,7 @@ steps:
       iacFolder: ${{ parameters.iacFolder }}
       stackName: 'dev'
       command: 'preview'
-- ${{ if eq(variables['Build.SourceBranch'], 'develop') }}:
+- ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/develop') }}:
   - template: ../pulumi/run-pulumi.yml
     parameters:
       taskDisplayName: 'Run Pulumi Up (Target Stack: dev)'
