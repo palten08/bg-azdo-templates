@@ -48,5 +48,5 @@ steps:
           exit 1
         fi
 
-        cp "requirements" ./staging/requirements.txt
+        cp ./requirements.txt ./staging/requirements.txt
         cp ./src/main.py ./staging/src/main.py
