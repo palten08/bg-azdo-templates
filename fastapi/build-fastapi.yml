@@ -28,7 +28,25 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
+        GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;97;42m'; RS=$'\e[0m'
+        C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
+        cat <<BANNER
+
+        ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+        ${GY}│${RS}                                                            ${GY}│${RS}
+        ${GY}│${RS}  ${BADGE} BASH ${RS}  ${TI}Creating Folder Structure${RS}                         ${GY}│${RS}
+        ${GY}│${RS}          ${C1}━━━━━${C2}━━━━${C3}━━━━${C4}━━━━${C5}━━━━${C6}━━━━${RS}                         ${GY}│${RS}
+        ${GY}│${RS}                                                            ${GY}│${RS}
+        ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+
+        BANNER
+
+        mkdir -p ./staging/src
+
         if [[ ! -f "requirements.txt" ]]; then
           echo "I don't think files get transferred between steps automatically"
           exit 1
         fi
+
+        cp "requirements" ./staging/requirements.txt
+        cp ./src/main.py ./staging/src/main.py
