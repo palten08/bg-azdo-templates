@@ -45,7 +45,7 @@ steps:
     echo "##vso[task.prependpath]$HOME/.local/bin"
 
     pulumi install
-  displayName: 'Install Dependencies'
+  displayName: 'Install Pulumi Dependencies'
   workingDirectory: '${{ parameters.iacFolder }}'
   env:
     PIP_CACHE_DIR: '$(Pipeline.Workspace)/.pip'
@@ -65,3 +65,4 @@ steps:
       iacFolder: ${{ parameters.iacFolder }}
       stackName: 'dev'
       command: 'up'
+- template: ../fastapi/build-fastapi.yml
