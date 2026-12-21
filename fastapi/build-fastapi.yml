@@ -18,3 +18,8 @@ steps:
 
         BANNER
         uv export --locked --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt
+
+        if [[ ! -f "requirements.txt" ]]; then
+          echo "requirements.txt didn't seem to be generated for some reason"
+          exit 1
+        fi
