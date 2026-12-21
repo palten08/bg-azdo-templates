@@ -1,0 +1,20 @@
+steps:
+  - task: Bash@3
+    displayName: 'Generate requirements.txt'
+    inputs:
+      targetType: 'inline'
+      script: |
+        GY=$'\e[90m'; TI=$'\e[1;97m'; BADGE=$'\e[1;30;43m'; RS=$'\e[0m'
+        C1=$'\e[34m'; C2=$'\e[94m'; C3=$'\e[94m'; C4=$'\e[96m'; C5=$'\e[95m'; C6=$'\e[35m'
+        cat <<BANNER
+
+        ${GY}╭────────────────────────────────────────────────────────────╮${RS}
+        ${GY}│${RS}                                                            ${GY}│${RS}
+        ${GY}│${RS}  ${BADGE} PYTHON ${RS}  ${TI}Generating requirements.txt${RS}                     ${GY}│${RS}
+        ${GY}│${RS}            ${C1}━━━━━${C2}━━━━${C3}━━━━━${C4}━━━━${C5}━━━━━${C6}━━━━${RS}                     ${GY}│${RS}
+        ${GY}│${RS}            ${GY}↳ uv export${RS}                                     ${GY}│${RS}
+        ${GY}│${RS}                                                            ${GY}│${RS}
+        ${GY}╰────────────────────────────────────────────────────────────╯${RS}
+
+        BANNER
+        uv export --locked --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt
