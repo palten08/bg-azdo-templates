@@ -23,3 +23,12 @@ steps:
           echo "requirements.txt didn't seem to be generated for some reason"
           exit 1
         fi
+  - task: Bash@3
+    displayName: 'Create Staging Folder'
+    inputs:
+      targetType: 'inline'
+      script: |
+        if [[ ! -f "requirements.txt" ]]; then
+          echo "I don't think files get transferred between steps automatically"
+          exit 1
+        fi
